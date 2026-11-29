@@ -38,7 +38,12 @@ header{
   display:flex; align-items:center; gap:12px;
   padding:10px 16px; box-shadow:var(--shadow);
 }
-header img{width:44px; height:44px; border-radius:10px; background:var(--cream); object-fit:contain}
+header .logo-tile{
+  background:var(--cream); border-radius:12px; padding:4px; flex:0 0 auto;
+  box-shadow:0 1px 6px rgba(0,0,0,.28), inset 0 0 0 1px rgba(15,76,58,.12);
+  display:flex; align-items:center; justify-content:center;
+}
+header .logo-tile img{width:40px; height:40px; border-radius:8px; object-fit:contain; display:block}
 header .ttl{flex:1}
 header .ttl .name{font-size:20px; font-weight:bold; line-height:1.2}
 header .ttl .sub{font-size:12px; opacity:.85}
@@ -175,9 +180,51 @@ nav button.on .ic{color:var(--orange)}
 #toast.show{opacity:1; transform:translateX(50%) translateY(0)}
 #toast.bad{background:#C0392B}
 .status-pending{color:var(--orange); font-weight:bold; font-size:12px}
+
+/* ---------- Splash ---------- */
+#splash{
+  position:fixed; inset:0; z-index:200;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  background:radial-gradient(130% 90% at 50% -10%, #17624C 0%, var(--green) 48%, var(--green-dark) 100%);
+  color:#fff; text-align:center; padding:24px;
+  transition:opacity .6s ease, visibility .6s ease;
+}
+#splash.hide{opacity:0; visibility:hidden; pointer-events:none}
+.splash-tile{
+  background:var(--cream); border-radius:30px; padding:16px;
+  animation:splashPop 1.05s cubic-bezier(.2,1.35,.35,1) both, splashGlow 2.2s ease-in-out .3s infinite;
+}
+.splash-tile img{width:112px; height:112px; object-fit:contain; display:block; border-radius:20px}
+@keyframes splashPop{from{transform:scale(.35) rotate(-4deg); opacity:0} to{transform:scale(1) rotate(0); opacity:1}}
+@keyframes splashGlow{0%,100%{box-shadow:0 0 22px rgba(255,245,220,.22)} 50%{box-shadow:0 0 58px rgba(255,245,220,.55)}}
+.splash-name{font-size:40px; font-weight:bold; line-height:1.2; animation:splashName .9s .45s cubic-bezier(.2,.8,.3,1) both}
+@keyframes splashName{from{opacity:0; transform:translateY(20px); letter-spacing:8px} to{opacity:1; transform:none; letter-spacing:0}}
+.splash-tag{font-size:15px; color:var(--cream); animation:splashTag .8s 1.05s ease both}
+@keyframes splashTag{from{opacity:0; transform:translateY(12px)} to{opacity:.92; transform:none}}
+.splash-dots{display:flex; gap:7px; animation:splashTag .8s 1.35s ease both}
+.splash-dots span{width:8px; height:8px; border-radius:50%; background:var(--orange); animation:splashDot 1s ease-in-out infinite}
+.splash-dots span:nth-child(2){animation-delay:.15s}
+.splash-dots span:nth-child(3){animation-delay:.3s}
+@keyframes splashDot{0%,100%{transform:translateY(0); opacity:.6} 50%{transform:translateY(-6px); opacity:1}}
+
+/* ---------- Telegram link panel ---------- */
+.link-panel{
+  background:#EAF4FB; border:1.5px dashed #2AABEE; border-radius:12px;
+  padding:14px; text-align:center; margin-top:14px; font-size:14px; line-height:1.8;
+}
+.link-panel .btn{margin-top:8px}
+.btn.tg{background:#2AABEE; color:#fff}
 </style>
 </head>
 <body>
+
+<!-- ================= Splash ================= -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-tile"><img src="logo.png" alt="كل دنديط"></div>
+  <div class="splash-name">كل دنديط</div>
+  <div class="splash-tag">كل خدمات قرية دنديط في مكان واحد</div>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+</div>
 
 <!-- ================= Login ================= -->
 <div id="loginView">
@@ -198,22 +245,30 @@ nav button.on .ic{color:var(--orange)}
       <input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
     </div>
     <div class="err" id="loginErr"></div>
-    <button class="btn orange block" id="sendOtpBtn">إرسال كود التأكيد</button>
-    <p class="muted" style="margin-top:10px">هنبعت لك كود تأكيد على رقمك عشان نتأكد إنه رقمك فعلاً.</p>
+    <button class="btn orange block" id="sendOtpBtn">إرسال كود التحقق على تليجرام</button>
+    <p class="muted" style="margin-top:10px">هنبعت لك كود تحقق من 6 أرقام على تليجرام (من بوت «كل دنديط») عشان نتأكد إن الرقم رقمك فعلاً. لو أول مرة تستخدم التطبيق، هتحتاج تربط رقمك بتليجرام — خطوة واحدة بس من الزر اللي هيظهر لك.</p>
+
+    <div class="link-panel hidden" id="linkPanel">
+      <b>📩 رقمك غير مربوط بتليجرام بعد</b><br>
+      اضغط «ربط تليجرام» واعمل «بدء / Start» في محادثة البوت، وبعدين ارجع هنا واضغط «ربطت، ابعت الكود».
+      <a class="btn tg block" id="linkBtn" href="#" target="_blank" rel="noopener">ربط تليجرام</a>
+      <button class="btn block" id="linkRetryBtn" style="margin-top:8px">ربطت، ابعت الكود</button>
+    </div>
   </div>
 
   <div class="card hidden" id="loginStep2">
-    <h3>كود التأكيد</h3>
+    <h3>كود التحقق</h3>
     <div class="otp-note">
-      نسخة تجريبية: لسه مفيش خدمة رسائل مربوطة، فالكود بيظهر هنا على طول.<br>
-      كود التأكيد بتاعك هو: <span class="code" id="otpShow">----</span>
+      وصلك كود من <b>6 أرقام</b> على تليجرام من بوت «كل دنديط» 📩<br>
+      اكتبه هنا — الكود صالح لمدة 5 دقائق بس.
     </div>
     <div class="field">
-      <label for="otpInput">اكتب الكود (4 أرقام)</label>
-      <input id="otpInput" class="otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">
+      <label for="otpInput">اكتب الكود (6 أرقام)</label>
+      <input id="otpInput" class="otp-input" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••">
     </div>
     <div class="err" id="otpErr"></div>
     <button class="btn block" id="verifyOtpBtn">تأكيد ودخول</button>
+    <button class="btn ghost block" id="resendOtpBtn" style="margin-top:8px">إعادة إرسال الكود</button>
     <button class="btn ghost block" id="backToLoginBtn" style="margin-top:8px">رجوع</button>
   </div>
 </div>
@@ -221,7 +276,7 @@ nav button.on .ic{color:var(--orange)}
 <!-- ================= App ================= -->
 <div id="appView" class="hidden">
   <header>
-    <img src="logo.png" alt="كل دنديط">
+    <span class="logo-tile"><img src="logo.png" alt="كل دنديط"></span>
     <div class="ttl">
       <div class="name">كل دنديط</div>
       <div class="sub">خدمات قرية دنديط</div>
@@ -353,6 +408,67 @@ nav button.on .ic{color:var(--orange)}
       </div>
       <button class="btn orange block" id="logoutBtn">تسجيل الخروج</button>
     </section>
+
+    <!-- ===== Admin ===== -->
+    <section class="screen" id="screen-admin">
+      <div class="card">
+        <h3>📢 نشر إعلان للقرية</h3>
+        <p class="muted">الإعلان هيظهر لكل أهل القرية في «إعلانات القرية» على الشاشة الرئيسية.</p>
+        <div class="field">
+          <label for="annTitle">عنوان الإعلان</label>
+          <input id="annTitle" type="text" placeholder="مثال: انقطاع المياه غداً من 9 صباحاً">
+        </div>
+        <div class="field">
+          <label for="annBody">نص الإعلان</label>
+          <textarea id="annBody" rows="3" placeholder="اكتب تفاصيل الإعلان…"></textarea>
+        </div>
+        <div class="err" id="annErr"></div>
+        <button class="btn orange block" id="annSubmit">نشر الإعلان</button>
+      </div>
+
+      <div class="card">
+        <h3>📝 طلبات النشر المعلقة</h3>
+        <div id="pendingList"><div class="empty">بنحمّل الطلبات…</div></div>
+        <button class="btn ghost block" id="pendingRefresh" style="margin-top:10px">تحديث القائمة</button>
+      </div>
+
+      <div class="card">
+        <h3>➕ إضافة خدمة / مزود مباشرة</h3>
+        <p class="muted">هيظهر فوراً في الدليل لكل الناس من غير ما يستنى موافقة.</p>
+        <div class="field">
+          <label for="admProvName">اسم الخدمة / المزود</label>
+          <input id="admProvName" type="text" placeholder="مثال: الأسطى حسن السباك">
+        </div>
+        <div class="field">
+          <label for="admProvCat">التصنيف</label>
+          <select id="admProvCat"><option value="">بدون تصنيف</option></select>
+        </div>
+        <div class="field">
+          <label for="admProvType">نوع النشاط</label>
+          <select id="admProvType">
+            <option value="service">خدمة</option>
+            <option value="craftsman">صنايعي</option>
+            <option value="shop">محل</option>
+            <option value="grocery">بقالة</option>
+            <option value="restaurant">مطعم</option>
+            <option value="pharmacy">صيدلية</option>
+            <option value="doctor">طبيب</option>
+            <option value="farm">مزرعة</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="admProvPhone">رقم الموبايل / واتساب</label>
+          <input id="admProvPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label for="admProvDesc">الوصف</label>
+          <textarea id="admProvDesc" rows="2" placeholder="مثال: سباكة وتأسيس حمامات ومطابخ"></textarea>
+        </div>
+        <div class="err" id="admProvErr"></div>
+        <button class="btn block" id="admProvSubmit">إضافة للدليل</button>
+      </div>
+    </section>
   </main>
 
   <nav id="bottomNav">
@@ -361,6 +477,7 @@ nav button.on .ic{color:var(--orange)}
     <button data-tab="market"><span class="ic">🛒</span>السوق</button>
     <button data-tab="elderly"><span class="ic">❤️</span>كبار السن</button>
     <button data-tab="account"><span class="ic">👤</span>حسابي</button>
+    <button data-tab="admin" id="navAdmin" class="hidden"><span class="ic">🛠️</span>الإدارة</button>
   </nav>
 </div>
 
@@ -408,6 +525,25 @@ async function apiPost(path, body){
     return await r.json().catch(()=>({}));
   } finally { clearTimeout(timer); }
 }
+/* Status-returning variant: never throws on HTTP errors — returns
+   {status, data} so callers can branch on 400/403/429 and show the
+   server's Arabic `detail`. status 0 = network failure. */
+async function apiReq(method, path, body){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 20000);
+  try{
+    const opts = {method, signal: ctrl.signal, headers:{'Content-Type':'application/json'}};
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    const data = await r.json().catch(()=>({}));
+    return {status: r.status, data};
+  } catch(e){
+    return {status: 0, data: {detail: 'مش قادرين نوصل للخادم — راجع النت وحاول تاني'}};
+  } finally { clearTimeout(timer); }
+}
+function apiDetail(r, fallback){
+  return (r && r.data && r.data.detail) ? r.data.detail : (fallback || 'حصلت مشكلة، حاول تاني');
+}
 
 /* ---------------- State ---------------- */
 let user = null;
@@ -437,49 +573,111 @@ const FALLBACK_ANNOUNCE = [
   {title:'أهلاً بيكم في كل دنديط', body:'دي نسخة تجريبية من إعلانات القرية. الإعلانات الرسمية هتظهر هنا أول ما الأدمن ينشرها من لوحة الإدارة.'}
 ];
 
-/* ---------------- Login / OTP ---------------- */
-let pendingOtp = null, pendingLogin = null;
+/* ---------------- Login / OTP (Telegram) ---------------- */
+let pendingLogin = null;
 function showLogin(){
   $('#appView').classList.add('hidden');
   $('#loginView').classList.remove('hidden');
   $('#loginStep1').classList.remove('hidden');
   $('#loginStep2').classList.add('hidden');
+  $('#linkPanel').classList.add('hidden');
 }
 function enterApp(){
   $('#loginView').classList.add('hidden');
   $('#appView').classList.remove('hidden');
   $('#accName').textContent = user.name;
   $('#accPhone').textContent = user.phone;
+  $('#navAdmin').classList.toggle('hidden', !(user && user.role === 'admin'));
   const pp = $('#pubPhone'); if (pp && !pp.value) pp.value = user.phone;
   go('home');
   loadHome();
 }
-$('#sendOtpBtn').addEventListener('click', () => {
+function showCodeStep(){
+  $('#linkPanel').classList.add('hidden');
+  $('#loginStep1').classList.add('hidden');
+  $('#loginStep2').classList.remove('hidden');
+  $('#otpInput').value = ''; $('#otpErr').textContent = '';
+  $('#otpInput').focus();
+}
+/* Ask the server to send a real code via the Telegram bot.
+   Returns true when a code was sent (code step shown). */
+async function requestOtp(){
+  const err = $('#loginErr');
+  const r = await apiReq('POST', '/auth/request-otp', {phone: pendingLogin.phone, channel: 'telegram'});
+  if (r.status === 200){ err.textContent = ''; showCodeStep(); return true; }
+  if (r.status === 400 && r.data && r.data.needs_telegram_link){
+    err.textContent = '';
+    $('#loginStep2').classList.add('hidden');
+    $('#loginStep1').classList.remove('hidden');
+    $('#linkBtn').href = r.data.deep_link || 'https://t.me/KolDanditBot';
+    $('#linkPanel').classList.remove('hidden');
+    $('#linkPanel').scrollIntoView({behavior:'smooth', block:'center'});
+    return false;
+  }
+  // 403 (blocked) / 429 (rate limit) / 422 / 503 — show the server's message
+  if (!$('#loginStep2').classList.contains('hidden')){
+    $('#otpErr').textContent = apiDetail(r, 'معرفناش نبعت الكود، حاول تاني');
+  } else {
+    err.textContent = apiDetail(r, 'معرفناش نبعت الكود، حاول تاني');
+  }
+  return false;
+}
+$('#sendOtpBtn').addEventListener('click', async () => {
   const name = $('#loginName').value.trim();
   const phone = $('#loginPhone').value.trim();
   const err = $('#loginErr'); err.textContent = '';
   if (name.length < 3){ err.textContent = 'من فضلك اكتب اسمك بالكامل.'; return; }
   if (!validPhone(phone)){ err.textContent = 'من فضلك اكتب رقم موبايل صحيح.'; return; }
   pendingLogin = {name, phone};
-  pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
-  $('#otpShow').textContent = pendingOtp;
-  $('#otpInput').value = ''; $('#otpErr').textContent = '';
-  $('#loginStep1').classList.add('hidden');
-  $('#loginStep2').classList.remove('hidden');
-  $('#otpInput').focus();
+  const btn = $('#sendOtpBtn'); btn.disabled = true; btn.textContent = 'بيتبعت الكود…';
+  try { await requestOtp(); }
+  finally { btn.disabled = false; btn.textContent = 'إرسال كود التحقق على تليجرام'; }
+});
+$('#linkRetryBtn').addEventListener('click', async () => {
+  if (!pendingLogin) return;
+  const btn = $('#linkRetryBtn'); btn.disabled = true; btn.textContent = 'بيتبعت الكود…';
+  try {
+    const sent = await requestOtp();
+    if (sent) toast('اتبعت الكود على تليجرام 📩');
+  } finally { btn.disabled = false; btn.textContent = 'ربطت، ابعت الكود'; }
+});
+$('#resendOtpBtn').addEventListener('click', async () => {
+  if (!pendingLogin) return;
+  const btn = $('#resendOtpBtn'); btn.disabled = true; btn.textContent = 'بيتبعت…';
+  try {
+    const sent = await requestOtp();
+    if (sent) toast('اتبعت كود جديد على تليجرام 📩');
+  } finally { btn.disabled = false; btn.textContent = 'إعادة إرسال الكود'; }
 });
 $('#backToLoginBtn').addEventListener('click', showLogin);
-$('#verifyOtpBtn').addEventListener('click', () => {
+$('#verifyOtpBtn').addEventListener('click', async () => {
   const v = $('#otpInput').value.trim();
-  if (v !== pendingOtp){ $('#otpErr').textContent = 'الكود مش صحيح، راجع الكود اللي ظهر لك وحاول تاني.'; return; }
-  user = pendingLogin;
-  localStorage.setItem(LS_USER, JSON.stringify(user));
-  toast('أهلاً بيك يا ' + user.name.split(' ')[0] + ' 👋');
-  enterApp();
+  const err = $('#otpErr'); err.textContent = '';
+  if (!/^\d{6}$/.test(v)){ err.textContent = 'اكتب الكود المكوّن من 6 أرقام زي ما وصلك على تليجرام.'; return; }
+  if (!pendingLogin){ showLogin(); return; }
+  const btn = $('#verifyOtpBtn'); btn.disabled = true; btn.textContent = 'بنتأكد…';
+  try {
+    const r = await apiReq('POST', '/auth/verify-otp', {
+      phone: pendingLogin.phone, code: v, full_name: pendingLogin.name
+    });
+    if (r.status === 200 && r.data && r.data.user){
+      const u = r.data.user;
+      user = {
+        name: u.full_name || pendingLogin.name,
+        phone: u.phone || pendingLogin.phone,
+        role: u.role || 'user'
+      };
+      localStorage.setItem(LS_USER, JSON.stringify(user));
+      toast('أهلاً بيك يا ' + user.name.split(' ')[0] + ' 👋');
+      enterApp();
+    } else {
+      err.textContent = apiDetail(r, 'الكود مش صحيح أو انتهت صلاحيته — اطلب كود جديد');
+    }
+  } finally { btn.disabled = false; btn.textContent = 'تأكيد ودخول'; }
 });
 $('#logoutBtn').addEventListener('click', () => {
   localStorage.removeItem(LS_USER);
-  user = null; pendingOtp = null; pendingLogin = null;
+  user = null; pendingLogin = null;
   $('#loginName').value = ''; $('#loginPhone').value = '';
   showLogin();
 });
@@ -493,6 +691,7 @@ function go(tab){
   if (tab === 'directory') loadDirectory();
   if (tab === 'market'){ loadMarket(); renderMyRequests(); }
   if (tab === 'elderly') renderElderly();
+  if (tab === 'admin') loadAdmin();
 }
 document.querySelectorAll('#bottomNav button').forEach(b =>
   b.addEventListener('click', () => go(b.dataset.tab)));
@@ -740,6 +939,120 @@ $('#eldAdd').addEventListener('click', () => {
   renderElderly(); toast('اتحفظ الرقم ✅');
 });
 
+/* ---------------- Admin (role=admin only) ----------------
+   Server contract: admin ops carry admin_phone (the signed-in admin's
+   phone) — in the JSON body for POST/PATCH, as a query param for GET. */
+function adminPhone(){ return user ? user.phone : ''; }
+
+async function loadAdmin(){
+  if (!user || user.role !== 'admin') return;
+  // Fill the category select (reuse directory data when already loaded)
+  if (!categories.length){
+    try {
+      const d = await apiGet('/categories');
+      if (Array.isArray(d) && d.length) categories = d;
+    } catch(e){ /* keep empty — «بدون تصنيف» stays available */ }
+  }
+  const sel = $('#admProvCat');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">بدون تصنيف</option>' +
+    categories.map(c => `<option value="${esc(c.id)}">${esc(c.name_ar)}</option>`).join('');
+  sel.value = cur;
+  loadPendingListings();
+}
+
+async function loadPendingListings(){
+  const box = $('#pendingList');
+  box.innerHTML = '<div class="empty">بنحمّل الطلبات…</div>';
+  const r = await apiReq('GET',
+    '/admin/marketplace?status=pending&admin_phone=' + encodeURIComponent(adminPhone()));
+  if (r.status !== 200 || !Array.isArray(r.data)){
+    box.innerHTML = `<div class="empty">${esc(apiDetail(r, 'مش قادرين نحمّل طلبات النشر دلوقتي'))}</div>`;
+    return;
+  }
+  if (!r.data.length){
+    box.innerHTML = '<div class="empty">مفيش طلبات نشر مستنية الموافقة 🎉</div>';
+    return;
+  }
+  box.innerHTML = r.data.map(l => `
+    <div class="pcard" style="padding:10px 0; border-top:1px dashed var(--line)">
+      <h4>${esc(l.title || 'إعلان')}</h4>
+      ${l.description ? `<div class="desc">${esc(l.description)}</div>` : ''}
+      ${l.price != null && l.price !== '' ? `<div class="price">${esc(l.price)} جنيه</div>` : ''}
+      <div class="meta">📱 ${esc(l.phone || '')}${l.created_at ? ' • ' + esc(String(l.created_at).slice(0,10)) : ''}</div>
+      <div class="row-btns">
+        <button class="btn" data-approve="${esc(l.id)}">✅ موافقة ونشر</button>
+        <button class="btn ghost" data-reject="${esc(l.id)}">❌ رفض</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-approve]').forEach(b =>
+    b.addEventListener('click', () => setListingStatus(b.dataset.approve, 'active', b)));
+  box.querySelectorAll('[data-reject]').forEach(b =>
+    b.addEventListener('click', () => setListingStatus(b.dataset.reject, 'rejected', b)));
+}
+async function setListingStatus(id, status, btn){
+  btn.disabled = true;
+  const r = await apiReq('PATCH', '/admin/marketplace/' + encodeURIComponent(id) + '/status',
+    {status, admin_phone: adminPhone()});
+  btn.disabled = false;
+  if (r.status === 200){
+    toast(status === 'active' ? 'اتنشر الإعلان في السوق ✅' : 'اترفض الطلب');
+    loaded.market = false;
+    loadPendingListings();
+  } else {
+    toast(apiDetail(r, 'معرفناش ننفذ العملية'), true);
+  }
+}
+$('#pendingRefresh').addEventListener('click', loadPendingListings);
+
+$('#annSubmit').addEventListener('click', async () => {
+  const title = $('#annTitle').value.trim();
+  const body = $('#annBody').value.trim();
+  const err = $('#annErr'); err.textContent = '';
+  if (title.length < 3){ err.textContent = 'اكتب عنوان واضح للإعلان.'; return; }
+  const btn = $('#annSubmit'); btn.disabled = true; btn.textContent = 'بيتنشر…';
+  try {
+    const r = await apiReq('POST', '/admin/announcements', {
+      type: 'general', title, body: body || null, is_active: true,
+      admin_phone: adminPhone()
+    });
+    if (r.status === 200 || r.status === 201){
+      $('#annTitle').value = ''; $('#annBody').value = '';
+      toast('اتنشر الإعلان لكل القرية 📢');
+    } else {
+      err.textContent = apiDetail(r, 'معرفناش ننشر الإعلان، حاول تاني');
+    }
+  } finally { btn.disabled = false; btn.textContent = 'نشر الإعلان'; }
+});
+
+$('#admProvSubmit').addEventListener('click', async () => {
+  const name = $('#admProvName').value.trim();
+  const phone = $('#admProvPhone').value.trim();
+  const desc = $('#admProvDesc').value.trim();
+  const err = $('#admProvErr'); err.textContent = '';
+  if (name.length < 3){ err.textContent = 'اكتب اسم الخدمة أو المزود.'; return; }
+  if (!validPhone(phone)){ err.textContent = 'اكتب رقم موبايل صحيح.'; return; }
+  const btn = $('#admProvSubmit'); btn.disabled = true; btn.textContent = 'بيتضاف…';
+  try {
+    const r = await apiReq('POST', '/admin/providers', {
+      name,
+      category_id: $('#admProvCat').value || null,
+      type: $('#admProvType').value,
+      phone, whatsapp: phone,
+      description: desc || null,
+      is_active: true,
+      admin_phone: adminPhone()
+    });
+    if (r.status === 200 || r.status === 201){
+      $('#admProvName').value = ''; $('#admProvPhone').value = ''; $('#admProvDesc').value = '';
+      loaded.directory = false; // الدليل يتحمّل من جديد بالبيانات الحديثة
+      toast('اتضافت الخدمة في الدليل ✅');
+    } else {
+      err.textContent = apiDetail(r, 'معرفناش نضيف الخدمة، حاول تاني');
+    }
+  } finally { btn.disabled = false; btn.textContent = 'إضافة للدليل'; }
+});
+
 /* ---------------- Install prompt ---------------- */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
@@ -758,6 +1071,16 @@ window.addEventListener('appinstalled', () => {
   deferredPrompt = null; $('#installBtn').classList.add('hidden');
   toast('اتثبت التطبيق على موبايلك 🎉');
 });
+
+/* ---------------- Splash ---------------- */
+(function(){
+  const s = document.getElementById('splash');
+  if (!s) return;
+  setTimeout(() => {
+    s.classList.add('hide');
+    setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+  }, 2200);
+})();
 
 /* ---------------- Service worker + init ---------------- */
 if ('serviceWorker' in navigator){
