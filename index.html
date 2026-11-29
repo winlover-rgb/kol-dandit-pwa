@@ -146,14 +146,13 @@ table.prices th{color:var(--green); font-size:13px}
 .login-logo img{width:96px; height:96px; border-radius:20px; background:var(--cream); object-fit:contain; box-shadow:var(--shadow)}
 .login-logo h1{color:var(--green); font-size:26px; margin-top:10px}
 .login-logo p{color:var(--muted); font-size:14px; margin:6px 0 0}
-.otp-note{
-  background:#FFF3E2; border:1.5px dashed var(--orange); border-radius:12px;
-  padding:12px; text-align:center; margin-bottom:14px; font-size:14px; line-height:1.7;
+/* ---------- Auth mode tabs ---------- */
+.auth-tabs{display:flex; gap:8px; margin-bottom:14px}
+.auth-tabs button{
+  flex:1; padding:13px 6px; font-size:16px; font-weight:bold; cursor:pointer;
+  border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--muted);
 }
-.otp-note .code{font-size:26px; font-weight:bold; letter-spacing:6px; color:var(--orange); direction:ltr}
-.otp-input{
-  text-align:center; font-size:24px !important; letter-spacing:8px; direction:ltr;
-}
+.auth-tabs button.on{background:var(--green); border-color:var(--green); color:#fff}
 .err{color:#C0392B; font-size:13px; margin:6px 0; min-height:16px}
 
 /* ---------- Bottom nav ---------- */
@@ -208,13 +207,7 @@ nav button.on .ic{color:var(--orange)}
 .splash-dots span:nth-child(3){animation-delay:.3s}
 @keyframes splashDot{0%,100%{transform:translateY(0); opacity:.6} 50%{transform:translateY(-6px); opacity:1}}
 
-/* ---------- Telegram link panel ---------- */
-.link-panel{
-  background:#EAF4FB; border:1.5px dashed #2AABEE; border-radius:12px;
-  padding:14px; text-align:center; margin-top:14px; font-size:14px; line-height:1.8;
-}
-.link-panel .btn{margin-top:8px}
-.btn.tg{background:#2AABEE; color:#fff}
+
 </style>
 </head>
 <body>
@@ -235,42 +228,43 @@ nav button.on .ic{color:var(--orange)}
     <p>كل خدمات قرية دنديط في مكان واحد</p>
   </div>
 
-  <div class="card" id="loginStep1">
-    <h3>تسجيل الدخول</h3>
-    <div class="field">
-      <label for="loginName">الاسم بالكامل</label>
-      <input id="loginName" type="text" autocomplete="name" placeholder="مثال: أحمد محمد">
+  <div class="card" id="authCard">
+    <div class="auth-tabs">
+      <button type="button" id="tabRegister" class="on">حساب جديد</button>
+      <button type="button" id="tabLogin">تسجيل الدخول</button>
     </div>
-    <div class="field">
-      <label for="loginPhone">رقم الموبايل</label>
-      <input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
-    </div>
-    <div class="err" id="loginErr"></div>
-    <button class="btn orange block" id="sendOtpBtn">إرسال كود التحقق على تليجرام</button>
-    <p class="muted" style="margin-top:10px">هنبعت لك كود تحقق من 6 أرقام على تليجرام (من بوت «كل دنديط») عشان نتأكد إن الرقم رقمك فعلاً. لو أول مرة تستخدم التطبيق، هتحتاج تربط رقمك بتليجرام — خطوة واحدة بس من الزر اللي هيظهر لك.</p>
 
-    <div class="link-panel hidden" id="linkPanel">
-      <b>📩 رقمك غير مربوط بتليجرام بعد</b><br>
-      اضغط «ربط تليجرام» واعمل «بدء / Start» في محادثة البوت، وبعدين ارجع هنا واضغط «ربطت، ابعت الكود».
-      <a class="btn tg block" id="linkBtn" href="#" target="_blank" rel="noopener">ربط تليجرام</a>
-      <button class="btn block" id="linkRetryBtn" style="margin-top:8px">ربطت، ابعت الكود</button>
+    <div id="registerForm">
+      <div class="field">
+        <label for="regName">الاسم بالكامل</label>
+        <input id="regName" type="text" autocomplete="name" placeholder="مثال: أحمد محمد">
+      </div>
+      <div class="field">
+        <label for="regPhone">رقم الموبايل</label>
+        <input id="regPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="regPass">كلمة المرور</label>
+        <input id="regPass" type="password" autocomplete="new-password" placeholder="اختار كلمة مرور سهلة تفتكرها">
+      </div>
+      <div class="err" id="regErr"></div>
+      <button class="btn orange block" id="registerBtn">إنشاء حساب جديد</button>
+      <p class="muted" style="margin-top:10px">سجّل مرة واحدة باسمك ورقم موبايلك وكلمة مرور من اختيارك، وبعد كده هتدخل برقمك وكلمة المرور بس — من غير أي أكواد.</p>
     </div>
-  </div>
 
-  <div class="card hidden" id="loginStep2">
-    <h3>كود التحقق</h3>
-    <div class="otp-note">
-      وصلك كود من <b>6 أرقام</b> على تليجرام من بوت «كل دنديط» 📩<br>
-      اكتبه هنا — الكود صالح لمدة 5 دقائق بس.
+    <div id="loginForm" class="hidden">
+      <div class="field">
+        <label for="loginPhone">رقم الموبايل</label>
+        <input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="loginPass">كلمة المرور</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="كلمة المرور بتاعتك">
+      </div>
+      <div class="err" id="loginErr"></div>
+      <button class="btn orange block" id="loginBtn">تسجيل الدخول</button>
+      <p class="muted" style="margin-top:10px">لسه معندكش حساب؟ اضغط «حساب جديد» من فوق وسجّل في ثواني.</p>
     </div>
-    <div class="field">
-      <label for="otpInput">اكتب الكود (6 أرقام)</label>
-      <input id="otpInput" class="otp-input" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••">
-    </div>
-    <div class="err" id="otpErr"></div>
-    <button class="btn block" id="verifyOtpBtn">تأكيد ودخول</button>
-    <button class="btn ghost block" id="resendOtpBtn" style="margin-top:8px">إعادة إرسال الكود</button>
-    <button class="btn ghost block" id="backToLoginBtn" style="margin-top:8px">رجوع</button>
   </div>
 </div>
 
@@ -574,14 +568,10 @@ const FALLBACK_ANNOUNCE = [
   {title:'أهلاً بيكم في كل دنديط', body:'دي نسخة تجريبية من إعلانات القرية. الإعلانات الرسمية هتظهر هنا أول ما الأدمن ينشرها من لوحة الإدارة.'}
 ];
 
-/* ---------------- Login / OTP (Telegram) ---------------- */
-let pendingLogin = null;
+/* ---------------- Login / Register (phone + password) ---------------- */
 function showLogin(){
   $('#appView').classList.add('hidden');
   $('#loginView').classList.remove('hidden');
-  $('#loginStep1').classList.remove('hidden');
-  $('#loginStep2').classList.add('hidden');
-  $('#linkPanel').classList.add('hidden');
 }
 function enterApp(){
   $('#loginView').classList.add('hidden');
@@ -593,93 +583,74 @@ function enterApp(){
   go('home');
   loadHome();
 }
-function showCodeStep(){
-  $('#linkPanel').classList.add('hidden');
-  $('#loginStep1').classList.add('hidden');
-  $('#loginStep2').classList.remove('hidden');
-  $('#otpInput').value = ''; $('#otpErr').textContent = '';
-  $('#otpInput').focus();
+/* Toggle between «حساب جديد» and «تسجيل الدخول» inside the auth card. */
+function setAuthMode(mode){
+  const reg = mode === 'register';
+  $('#registerForm').classList.toggle('hidden', !reg);
+  $('#loginForm').classList.toggle('hidden', reg);
+  $('#tabRegister').classList.toggle('on', reg);
+  $('#tabLogin').classList.toggle('on', !reg);
+  $('#regErr').textContent = '';
+  $('#loginErr').textContent = '';
 }
-/* Ask the server to send a real code via the Telegram bot.
-   Returns true when a code was sent (code step shown). */
-async function requestOtp(){
-  const err = $('#loginErr');
-  const r = await apiReq('POST', '/auth/request-otp', {phone: pendingLogin.phone, channel: 'telegram'});
-  if (r.status === 200){ err.textContent = ''; showCodeStep(); return true; }
-  if (r.status === 400 && r.data && r.data.needs_telegram_link){
-    err.textContent = '';
-    $('#loginStep2').classList.add('hidden');
-    $('#loginStep1').classList.remove('hidden');
-    $('#linkBtn').href = r.data.deep_link || 'https://t.me/KolDanditBot';
-    $('#linkPanel').classList.remove('hidden');
-    $('#linkPanel').scrollIntoView({behavior:'smooth', block:'center'});
-    return false;
-  }
-  // 403 (blocked) / 429 (rate limit) / 422 / 503 — show the server's message
-  if (!$('#loginStep2').classList.contains('hidden')){
-    $('#otpErr').textContent = apiDetail(r, 'معرفناش نبعت الكود، حاول تاني');
-  } else {
-    err.textContent = apiDetail(r, 'معرفناش نبعت الكود، حاول تاني');
-  }
-  return false;
+$('#tabRegister').addEventListener('click', () => setAuthMode('register'));
+$('#tabLogin').addEventListener('click', () => setAuthMode('login'));
+
+/* Save the session in the same shape the app already uses and enter. */
+function saveSession(u, fallbackName, fallbackPhone){
+  user = {
+    id: u.id,
+    name: u.full_name || u.name || fallbackName,
+    phone: u.phone || fallbackPhone,
+    role: u.role || 'user'
+  };
+  localStorage.setItem(LS_USER, JSON.stringify(user));
+  toast('أهلاً بيك يا ' + user.name.split(' ')[0] + ' 👋');
+  enterApp();
 }
-$('#sendOtpBtn').addEventListener('click', async () => {
-  const name = $('#loginName').value.trim();
-  const phone = $('#loginPhone').value.trim();
-  const err = $('#loginErr'); err.textContent = '';
+$('#registerBtn').addEventListener('click', async () => {
+  const name = $('#regName').value.trim();
+  const phone = $('#regPhone').value.trim();
+  const password = $('#regPass').value;
+  const err = $('#regErr'); err.textContent = '';
   if (name.length < 3){ err.textContent = 'من فضلك اكتب اسمك بالكامل.'; return; }
   if (!validPhone(phone)){ err.textContent = 'من فضلك اكتب رقم موبايل صحيح.'; return; }
-  pendingLogin = {name, phone};
-  const btn = $('#sendOtpBtn'); btn.disabled = true; btn.textContent = 'بيتبعت الكود…';
-  try { await requestOtp(); }
-  finally { btn.disabled = false; btn.textContent = 'إرسال كود التحقق على تليجرام'; }
-});
-$('#linkRetryBtn').addEventListener('click', async () => {
-  if (!pendingLogin) return;
-  const btn = $('#linkRetryBtn'); btn.disabled = true; btn.textContent = 'بيتبعت الكود…';
+  if (!password || password.length < 4){ err.textContent = 'من فضلك اختار كلمة مرور (4 حروف أو أرقام على الأقل).'; return; }
+  const btn = $('#registerBtn'); btn.disabled = true; btn.textContent = 'بنعمل حسابك…';
   try {
-    const sent = await requestOtp();
-    if (sent) toast('اتبعت الكود على تليجرام 📩');
-  } finally { btn.disabled = false; btn.textContent = 'ربطت، ابعت الكود'; }
-});
-$('#resendOtpBtn').addEventListener('click', async () => {
-  if (!pendingLogin) return;
-  const btn = $('#resendOtpBtn'); btn.disabled = true; btn.textContent = 'بيتبعت…';
-  try {
-    const sent = await requestOtp();
-    if (sent) toast('اتبعت كود جديد على تليجرام 📩');
-  } finally { btn.disabled = false; btn.textContent = 'إعادة إرسال الكود'; }
-});
-$('#backToLoginBtn').addEventListener('click', showLogin);
-$('#verifyOtpBtn').addEventListener('click', async () => {
-  const v = $('#otpInput').value.trim();
-  const err = $('#otpErr'); err.textContent = '';
-  if (!/^\d{6}$/.test(v)){ err.textContent = 'اكتب الكود المكوّن من 6 أرقام زي ما وصلك على تليجرام.'; return; }
-  if (!pendingLogin){ showLogin(); return; }
-  const btn = $('#verifyOtpBtn'); btn.disabled = true; btn.textContent = 'بنتأكد…';
-  try {
-    const r = await apiReq('POST', '/auth/verify-otp', {
-      phone: pendingLogin.phone, code: v, full_name: pendingLogin.name
-    });
-    if (r.status === 200 && r.data && r.data.user){
-      const u = r.data.user;
-      user = {
-        name: u.full_name || pendingLogin.name,
-        phone: u.phone || pendingLogin.phone,
-        role: u.role || 'user'
-      };
-      localStorage.setItem(LS_USER, JSON.stringify(user));
-      toast('أهلاً بيك يا ' + user.name.split(' ')[0] + ' 👋');
-      enterApp();
+    const r = await apiReq('POST', '/auth/register', {name, phone, password});
+    const u = r.data && (r.data.user || r.data);
+    if ((r.status === 200 || r.status === 201) && u && (u.phone || u.id)){
+      saveSession(u, name, phone);
     } else {
-      err.textContent = apiDetail(r, 'الكود مش صحيح أو انتهت صلاحيته — اطلب كود جديد');
+      // e.g. الرقم مسجل قبل كده / الحساب محظور — server's Arabic detail
+      err.textContent = apiDetail(r, 'معرفناش نعمل الحساب، حاول تاني');
     }
-  } finally { btn.disabled = false; btn.textContent = 'تأكيد ودخول'; }
+  } finally { btn.disabled = false; btn.textContent = 'إنشاء حساب جديد'; }
+});
+$('#loginBtn').addEventListener('click', async () => {
+  const phone = $('#loginPhone').value.trim();
+  const password = $('#loginPass').value;
+  const err = $('#loginErr'); err.textContent = '';
+  if (!validPhone(phone)){ err.textContent = 'من فضلك اكتب رقم موبايل صحيح.'; return; }
+  if (!password){ err.textContent = 'من فضلك اكتب كلمة المرور.'; return; }
+  const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'بندخل…';
+  try {
+    const r = await apiReq('POST', '/auth/login', {phone, password});
+    const u = r.data && (r.data.user || r.data);
+    if (r.status === 200 && u && (u.phone || u.id)){
+      saveSession(u, '', phone);
+    } else {
+      // wrong credentials / banned — server's Arabic detail
+      err.textContent = apiDetail(r, 'رقم الموبايل أو كلمة المرور غلط — راجعهم وحاول تاني');
+    }
+  } finally { btn.disabled = false; btn.textContent = 'تسجيل الدخول'; }
 });
 $('#logoutBtn').addEventListener('click', () => {
   localStorage.removeItem(LS_USER);
-  user = null; pendingLogin = null;
-  $('#loginName').value = ''; $('#loginPhone').value = '';
+  user = null;
+  $('#regName').value = ''; $('#regPhone').value = ''; $('#regPass').value = '';
+  $('#loginPhone').value = ''; $('#loginPass').value = '';
   showLogin();
 });
 
