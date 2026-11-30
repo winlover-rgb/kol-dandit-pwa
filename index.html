@@ -767,14 +767,43 @@ $('#navPublish').addEventListener('click', () => {
 /* ---------------- Home ---------------- */
 const SVC_TINTS = ['#E3F2EC','#FDEBD9','#FBE3E8','#FBF0D3','#E1EEFB','#EAE6FA','#F3EAD9'];
 function catIcon(c){
-  const n = (c && (c.name_ar || c.name)) || '';
-  if (n.includes('صنايع')) return '🔧';
-  if (n.includes('بقالة') || n.includes('محلات')) return '🏪';
-  if (n.includes('مطعم')) return '🍔';
-  if (n.includes('صح')) return '🩺';
-  if (n.includes('مزرع')) return '🚜';
-  if (n.includes('سوق')) return '🛒';
+  /* Normalize Arabic spelling variants (أ/إ/آ→ا, ى→ي, ة→ه) so names
+     typed without hamza — like «اطباء» — still match the keywords. */
+  const n = ((c && (c.name_ar || c.name || '')) + '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  /* 1) Known activities: match by name keywords — this WINS over any
+        icon stored on the server (which is often null for categories
+        the admin added himself). Order matters: صيدليات before أطباء,
+        and زراعية before منتجات (منتجات زراعية → 🚜). */
+  if (n.includes('صيدلي')) return '💊';
+  if (n.includes('اطباء') || n.includes('طبيب') || n.includes('دكتور') ||
+      n.includes('صح') || n.includes('عياد') || n.includes('مستشفي')) return '🩺';
+  if (n.includes('منظف')) return '🧴';
+  if (n.includes('حلاق') || n.includes('صالون')) return '✂️';
+  if (n.includes('ميكب') || n.includes('تجميل') || n.includes('كوافير')) return '💄';
+  if (n.includes('مكتبات') || n.includes('مكتبه')) return '📚';
+  if (n.includes('زراع') || n.includes('مزرع') || n.includes('فلاح')) return '🚜';
+  if (n.includes('بقال') || n.includes('محل') || n.includes('سوبر')) return '🏪';
+  if (n.includes('مطعم') || n.includes('مطاعم') || n.includes('أكل') || n.includes('اكل')) return '🍔';
+  if (n.includes('صنايع') || n.includes('صيان') || n.includes('سباك') ||
+      n.includes('نجار') || n.includes('حداد')) return '🔧';
+  if (n.includes('كهرب')) return '⚡';
+  if (n.includes('توصيل')) return '🛵';
+  if (n.includes('مواصلات') || n.includes('نقل')) return '🚌';
+  if (n.includes('مخبز')) return '🍞';
+  if (n.includes('جزار') || n.includes('لحوم')) return '🥩';
+  if (n.includes('خضار') || n.includes('فاكهه') || n.includes('فواكه')) return '🥬';
+  if (n.includes('ملابس')) return '👕';
+  if (n.includes('أحذية') || n.includes('احذية') || n.includes('حذاء')) return '👟';
+  if (n.includes('موبايل') || n.includes('إلكترونيات') || n.includes('الكترونيات')) return '📱';
+  if (n.includes('بناء') || n.includes('تشطيب')) return '🏗️';
+  if (n.includes('سوق') || n.includes('منتج')) return '🛒';
   if (n.includes('خدم')) return '🧰';
+  /* 2) The icon stored on the server — only when it's a real value,
+        never the literal string "null"/"undefined". */
+  const ic = (c && c.icon != null) ? String(c.icon).trim() : '';
+  if (ic && ic.toLowerCase() !== 'null' && ic.toLowerCase() !== 'undefined') return ic;
+  /* 3) Fallback */
   return '📦';
 }
 /* Elderly banner subtitle: first saved contact, or the add prompt. */
@@ -900,7 +929,7 @@ async function loadDirectory(){
   providers._demo = demo;
   $('#catChips').innerHTML =
     `<button class="chip" data-cat="all">الكل</button>` +
-    categories.map(c => `<button class="chip" data-cat="${esc(c.id)}">${esc(c.name_ar)}</button>`).join('');
+    categories.map(c => `<button class="chip" data-cat="${esc(c.id)}">${catIcon(c)} ${esc(c.name_ar)}</button>`).join('');
   document.querySelectorAll('#catChips .chip').forEach(ch =>
     ch.addEventListener('click', () => { dirCat = ch.dataset.cat; renderProviders(); }));
   loaded.directory = true;
@@ -1062,13 +1091,13 @@ function adminPhone(){ return user ? user.phone : ''; }
 
 async function loadAdmin(){
   if (!user || user.role !== 'admin') return;
-  // Fill the category select (reuse directory data when already loaded)
-  if (!categories.length){
-    try {
-      const d = await apiGet('/categories');
-      if (Array.isArray(d) && d.length) categories = d;
-    } catch(e){ /* keep empty — «بدون تصنيف» stays available */ }
-  }
+  // Fill the category select from the LIVE categories — always refresh,
+  // so activities the admin added himself show up here too (all of them,
+  // not a hardcoded list).
+  try {
+    const d = await apiGet('/categories');
+    if (Array.isArray(d) && d.length) categories = d;
+  } catch(e){ /* keep whatever is already loaded */ }
   const sel = $('#admProvCat');
   const cur = sel.value;
   sel.innerHTML = '<option value="">بدون تصنيف</option>' +
