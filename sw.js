@@ -1,5 +1,5 @@
 /* Kol Dandit PWA service worker */
-const CACHE = 'kol-dandit-v9';
+const CACHE = 'kol-dandit-v11';
 const SHELL = [
   './',
   'index.html',
