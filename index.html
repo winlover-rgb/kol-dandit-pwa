@@ -209,6 +209,43 @@ table.prices th{color:var(--green); font-size:13px}
 }
 .auth-tabs button.on{background:var(--green); color:#fff; box-shadow:0 3px 8px rgba(15,76,58,.25)}
 .err{color:#C0392B; font-size:13px; margin:6px 0; min-height:16px}
+.ok{color:var(--green); font-size:13px; margin:6px 0; min-height:16px; font-weight:bold}
+.link-btn{
+  display:block; width:100%; margin-top:12px; background:none; border:none; cursor:pointer;
+  color:var(--green); font-family:inherit; font-size:14px; font-weight:bold;
+  text-decoration:underline; text-underline-offset:3px; padding:6px;
+}
+
+/* ---------- Modal (forgot password) ---------- */
+.modal-overlay{
+  position:fixed; inset:0; z-index:200; background:rgba(11,61,46,.55);
+  display:flex; align-items:center; justify-content:center; padding:18px;
+}
+.modal-overlay.hidden{display:none}
+.modal-box{
+  background:#fff; border-radius:20px; padding:22px 18px; max-width:420px; width:100%;
+  box-shadow:var(--shadow); text-align:center;
+}
+.modal-box h3{margin:0 0 10px; color:var(--green); font-size:19px}
+.modal-box p{margin:6px 0; line-height:1.8; font-size:15px}
+.modal-box .row-btns a.btn{text-decoration:none}
+
+/* ---------- Admin users ---------- */
+.urow{padding:10px 0; border-top:1px dashed var(--line)}
+.urow:first-of-type{border-top:none}
+.urow .uhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.urow .uname{font-weight:bold; color:var(--text); font-size:15px}
+.urow .meta{font-size:12px; color:var(--muted); margin-top:2px}
+.urow .reset-btn{margin-inline-start:auto}
+.tag{
+  font-size:11px; font-weight:bold; border-radius:999px; padding:2px 9px;
+  background:#EAF3EE; color:var(--green); border:1px solid #CBE3D4;
+}
+.tag.off{background:#FDECE7; color:#B23A1D; border-color:#F5C6B8}
+.reset-box{
+  margin-top:10px; background:#FBF6E9; border:1px dashed var(--line);
+  border-radius:14px; padding:12px;
+}
 
 /* ---------- Bottom nav ---------- */
 nav{
@@ -330,8 +367,23 @@ nav button.on{color:var(--orange)}
       </div>
       <div class="err" id="loginErr"></div>
       <button class="btn orange block" id="loginBtn">دخول</button>
+      <button type="button" class="link-btn" id="forgotLink">نسيت كلمة المرور؟ تواصل مع الإدارة</button>
       <p class="muted" style="margin-top:10px">لسه معملتش حساب؟ ارجع لتبويب «حساب جديد» من فوق.</p>
     </div>
+  </div>
+</div>
+
+<!-- Forgot password: password reset is done by the admin -->
+<div id="forgotModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3>🔑 نسيت كلمة المرور؟</h3>
+    <p>لو نسيت كلمة المرور، تواصل مع إدارة التطبيق وهيعملولك كلمة سر جديدة.</p>
+    <p>رقم الإدارة: <b>01026064065</b></p>
+    <div class="row-btns">
+      <a class="btn" href="tel:+201026064065">📞 اتصال بالإدارة</a>
+      <a class="btn" href="https://wa.me/201026064065" target="_blank" rel="noopener">💬 واتساب الإدارة</a>
+    </div>
+    <button type="button" class="btn ghost block" id="forgotClose" style="margin-top:10px">إغلاق</button>
   </div>
 </div>
 
@@ -475,6 +527,20 @@ nav button.on{color:var(--orange)}
         <p style="margin:6px 0">رقم الموبايل: <b id="accPhone">—</b></p>
       </div>
       <div class="card">
+        <h3>🔑 تغيير كلمة المرور</h3>
+        <div class="field">
+          <label for="chgOld">كلمة المرور الحالية</label>
+          <input id="chgOld" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية">
+        </div>
+        <div class="field">
+          <label for="chgNew">كلمة المرور الجديدة</label>
+          <input id="chgNew" type="password" autocomplete="new-password" placeholder="اختار كلمة مرور جديدة (4 أحرف على الأقل)">
+        </div>
+        <div class="err" id="chgErr"></div>
+        <div class="ok" id="chgOk"></div>
+        <button class="btn block" id="chgSubmit">حفظ كلمة المرور الجديدة</button>
+      </div>
+      <div class="card">
         <h3>عن التطبيق</h3>
         <p class="muted" style="line-height:1.8; margin:0">
           «كل دنديط» بيجمع خدمات قرية دنديط في مكان واحد: دليل الصنايعية والمحلات،
@@ -549,6 +615,13 @@ nav button.on{color:var(--orange)}
         <div class="err" id="admProvErr"></div>
         <button class="btn block" id="admProvSubmit">إضافة للدليل</button>
       </div>
+
+      <div class="card">
+        <h3>👥 المستخدمون</h3>
+        <p class="muted">لو حد من أهل القرية نسي كلمة مروره، اعمل له كلمة سر جديدة من هنا وبلّغه بيها.</p>
+        <div id="adminUsers"><div class="empty">بنحمّل المستخدمين…</div></div>
+        <button class="btn ghost block" id="adminUsersRefresh" style="margin-top:10px">تحديث القائمة</button>
+      </div>
     </section>
   </main>
 
@@ -609,11 +682,12 @@ async function apiPost(path, body){
 /* Status-returning variant: never throws on HTTP errors — returns
    {status, data} so callers can branch on 400/403/429 and show the
    server's Arabic `detail`. status 0 = network failure. */
-async function apiReq(method, path, body){
+async function apiReq(method, path, body, headers){
   const ctrl = new AbortController();
   const timer = setTimeout(()=>ctrl.abort(), 20000);
   try{
-    const opts = {method, signal: ctrl.signal, headers:{'Content-Type':'application/json'}};
+    const opts = {method, signal: ctrl.signal,
+      headers: Object.assign({'Content-Type':'application/json'}, headers || {})};
     if (body !== undefined) opts.body = JSON.stringify(body);
     const r = await fetch(API + path, opts);
     const data = await r.json().catch(()=>({}));
@@ -731,6 +805,19 @@ $('#loginBtn').addEventListener('click', async () => {
     }
   } finally { btn.disabled = false; btn.textContent = 'دخول'; }
 });
+/* Forgot password: no self-service reset — the admin makes a new
+   password for the user (admin panel → المستخدمون). This just tells
+   the user how to reach the admin. */
+$('#forgotLink').addEventListener('click', () => {
+  $('#forgotModal').classList.remove('hidden');
+});
+$('#forgotClose').addEventListener('click', () => {
+  $('#forgotModal').classList.add('hidden');
+});
+$('#forgotModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+});
+
 $('#logoutBtn').addEventListener('click', () => {
   localStorage.removeItem(LS_USER);
   user = null;
@@ -738,6 +825,32 @@ $('#logoutBtn').addEventListener('click', () => {
   $('#loginPhone').value = ''; $('#loginPass').value = '';
   setAuthMode('login');
   showLogin();
+});
+
+/* Change my own password from حسابي: POST /auth/change-password
+   {phone, old_password, new_password} — the server verifies the old
+   password; its Arabic `detail` is shown on failure. */
+$('#chgSubmit').addEventListener('click', async () => {
+  if (!user) return;
+  const oldP = $('#chgOld').value;
+  const newP = $('#chgNew').value;
+  const err = $('#chgErr'), ok = $('#chgOk');
+  err.textContent = ''; ok.textContent = '';
+  if (!oldP){ err.textContent = 'اكتب كلمة المرور الحالية.'; return; }
+  if (String(newP).length < 4){ err.textContent = 'كلمة المرور الجديدة قصيرة — 4 أحرف على الأقل.'; return; }
+  if (newP === oldP){ err.textContent = 'كلمة المرور الجديدة لازم تكون مختلفة عن الحالية.'; return; }
+  const btn = $('#chgSubmit'); btn.disabled = true; btn.textContent = 'بيتحفظ…';
+  try {
+    const r = await apiReq('POST', '/auth/change-password',
+      {phone: user.phone, old_password: oldP, new_password: newP});
+    if (r.status === 200){
+      $('#chgOld').value = ''; $('#chgNew').value = '';
+      ok.textContent = 'اتغيّرت كلمة المرور بنجاح ✅';
+      toast('اتغيّرت كلمة المرور ✅');
+    } else {
+      err.textContent = apiDetail(r, 'معرفناش نغيّر كلمة المرور، حاول تاني');
+    }
+  } finally { btn.disabled = false; btn.textContent = 'حفظ كلمة المرور الجديدة'; }
 });
 
 /* ---------------- Navigation ---------------- */
@@ -1121,7 +1234,103 @@ async function loadAdmin(){
     categories.map(c => `<option value="${esc(c.id)}">${esc(c.name_ar)}</option>`).join('');
   sel.value = cur;
   loadPendingListings();
+  loadAdminUsers();
 }
+
+/* Users list + password reset (admin only). Server contract: these
+   endpoints authorize via the X-User-Phone header carrying the
+   signed-in admin's phone. Reset: POST /admin/users/reset-password
+   {phone, new_password}. Admin accounts get NO reset button. */
+async function loadAdminUsers(){
+  const box = $('#adminUsers');
+  if (!box) return;
+  box.innerHTML = '<div class="empty">بنحمّل المستخدمين…</div>';
+  const r = await apiReq('GET', '/admin/users', undefined,
+    {'X-User-Phone': adminPhone()});
+  if (r.status !== 200 || !Array.isArray(r.data)){
+    box.innerHTML = `<div class="empty">${esc(apiDetail(r, 'مش قادرين نحمّل المستخدمين دلوقتي'))}</div>`;
+    return;
+  }
+  if (!r.data.length){
+    box.innerHTML = '<div class="empty">مفيش مستخدمين مسجلين لسه.</div>';
+    return;
+  }
+  box.innerHTML = r.data.map(u => {
+    const name = u.full_name || u.name || 'مستخدم';
+    const isAdmin = u.role === 'admin';
+    const banned = u.is_active === false;
+    return `
+    <div class="urow">
+      <div class="uhead">
+        <span class="uname">${esc(name)}</span>
+        ${isAdmin ? '<span class="tag">إدارة</span>' : ''}
+        ${banned ? '<span class="tag off">محظور</span>' : ''}
+        ${isAdmin ? '' : `<button type="button" class="btn ghost reset-btn" data-reset="${esc(u.phone)}">🔑 كلمة سر جديدة</button>`}
+      </div>
+      <div class="meta">📱 ${esc(u.phone || '')}</div>
+      ${isAdmin ? '' : `
+      <div class="reset-box hidden">
+        <div class="field">
+          <label>كلمة السر الجديدة لـ ${esc(name)}</label>
+          <input type="password" class="reset-pass" autocomplete="new-password" placeholder="4 أحرف على الأقل">
+        </div>
+        <div class="err reset-err"></div>
+        <div class="ok reset-ok"></div>
+        <div class="row-btns">
+          <button type="button" class="btn" data-reset-save="${esc(u.phone)}" data-name="${esc(name)}">حفظ كلمة السر</button>
+          <button type="button" class="btn ghost" data-reset-cancel="${esc(u.phone)}">إلغاء</button>
+        </div>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+$('#adminUsersRefresh').addEventListener('click', loadAdminUsers);
+
+/* Delegated clicks inside the users list: open/close the inline reset
+   form and submit it. */
+$('#adminUsers').addEventListener('click', async e => {
+  const openBtn = e.target.closest('[data-reset]');
+  const cancelBtn = e.target.closest('[data-reset-cancel]');
+  const saveBtn = e.target.closest('[data-reset-save]');
+  const btn = openBtn || cancelBtn || saveBtn;
+  if (!btn) return;
+  const row = btn.closest('.urow');
+  const box = row ? row.querySelector('.reset-box') : null;
+  if (!box) return;
+  if (openBtn){
+    box.classList.toggle('hidden');
+    const inp = box.querySelector('.reset-pass');
+    if (inp && !box.classList.contains('hidden')) inp.focus();
+    return;
+  }
+  if (cancelBtn){
+    box.classList.add('hidden');
+    box.querySelector('.reset-err').textContent = '';
+    box.querySelector('.reset-ok').textContent = '';
+    return;
+  }
+  // save
+  const phone = saveBtn.dataset.resetSave;
+  const name = saveBtn.dataset.name || 'المستخدم';
+  const errEl = box.querySelector('.reset-err');
+  const okEl = box.querySelector('.reset-ok');
+  const inp = box.querySelector('.reset-pass');
+  errEl.textContent = ''; okEl.textContent = '';
+  const pw = inp.value;
+  if (String(pw).length < 4){ errEl.textContent = 'كلمة السر قصيرة — 4 أحرف على الأقل.'; return; }
+  saveBtn.disabled = true; saveBtn.textContent = 'بيتحفظ…';
+  try {
+    const r = await apiReq('POST', '/admin/users/reset-password',
+      {phone, new_password: pw}, {'X-User-Phone': adminPhone()});
+    if (r.status === 200 || r.status === 201){
+      inp.value = '';
+      okEl.textContent = 'اتعملت كلمة سر جديدة لـ ' + name + ' ✅ — بلّغه بيها عشان يقدر يدخل.';
+      toast('اتغيّرت كلمة سر ' + name + ' ✅');
+    } else {
+      errEl.textContent = apiDetail(r, 'معرفناش نغيّر كلمة السر، حاول تاني');
+    }
+  } finally { saveBtn.disabled = false; saveBtn.textContent = 'حفظ كلمة السر'; }
+});
 
 async function loadPendingListings(){
   const box = $('#pendingList');
