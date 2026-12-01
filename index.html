@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كل دنديط</title>
 <meta name="description" content="كل دنديط — خدمات قرية دنديط في مكان واحد: دليل، سوق، إعلانات، وخدمة كبار السن.">
-<meta name="theme-color" content="#0B3D2E">
+<meta name="theme-color" content="#1E9BE0">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,8 +17,8 @@
 :root{
   --green:#0F4C3A; --green-dark:#0B3A2C; --deep:#0B3D2E; --green2:#12503C;
   --orange:#E4562E; --cream:#FFF5DC;
-  --bg:#FFF6E5; --card:#FFFFFF; --text:#21312B; --muted:#6B7A72; --line:#EFE3C2;
-  --radius:18px; --shadow:0 3px 14px rgba(15,76,58,.09);
+  --bg:#E8F7FE; --card:#FFFFFF; --text:#21312B; --muted:#6B7A72; --line:#CDEAF6;
+  --radius:22px; --shadow:0 8px 28px rgba(30,155,224,.10);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0; padding:0}
@@ -225,7 +225,7 @@ table.prices th{color:var(--green); font-size:13px}
 
 /* ---------- Modal (forgot password) ---------- */
 .modal-overlay{
-  position:fixed; inset:0; z-index:200; background:rgba(11,61,46,.55);
+  position:fixed; inset:0; z-index:200; background:rgba(14,107,168,.55);
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
 .modal-overlay.hidden{display:none}
@@ -316,6 +316,138 @@ nav button.on{color:var(--orange)}
 .splash-dots span:nth-child(3){animation-delay:.3s}
 @keyframes splashDot{0%,100%{transform:translateY(0); opacity:.6} 50%{transform:translateY(-6px); opacity:1}}
 
+/* ================= v12 reskin: flowing waves + glass =================
+   Visual only — same font stack, screens, flows and features.
+   Palette (REFERENCE image's own colours — NOT the Kol Dandit greens):
+   bright blue #1E9BE0/#2196F3 flowing into mint-turquoise green
+   #3ED6A5/#4ADE80, very light pale-blue airy body #DFF3FB/#E8F7FE,
+   white glassy cards (20-24px radii, very soft shadows), blue pill
+   search/buttons/inputs, floating pill bottom nav. Kept as-is: the app
+   logo tile + app name, the elderly banner's coral/red, and the raised
+   orange centre + button. */
+:root{
+  --green:#1E9BE0; --green-dark:#1578B8; --deep:#0E6BA8; --green2:#2196F3;
+  --bg:#E8F7FE; --line:#CDEAF6; --shadow:0 8px 28px rgba(30,155,224,.10);
+}
+body{background:linear-gradient(180deg,#E8F7FE 0%,#DFF3FB 100%)}
+
+/* --- Wave hero: two overlapping curved wave layers over the gradient,
+       bottom edge sweeping diagonally --- */
+.hero{
+  background:linear-gradient(150deg,#2196F3 0%,#1E9BE0 38%,#3ED6A5 100%);
+  border-radius:0 0 64px 26px;
+  padding-bottom:58px;
+}
+.hero::before{
+  width:155%; height:118px; top:auto; bottom:-62px; left:-28%; right:auto;
+  background:rgba(62,214,165,.45);
+  border-radius:50%; transform:rotate(-5deg);
+}
+.hero::after{
+  width:135%; height:96px; top:auto; bottom:-52px; right:-32%; left:auto;
+  background:rgba(255,255,255,.20);
+  border-radius:50%; transform:rotate(3deg);
+}
+.hero-search button{background:linear-gradient(135deg,#2196F3,#3ED6A5)}
+.users-pill{
+  background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 6px 18px rgba(0,0,0,.12);
+}
+.hero-search{
+  background:rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.8); border-radius:999px;
+  box-shadow:0 12px 28px rgba(30,155,224,.14);
+}
+
+/* --- Glassy cards / panels --- */
+.card{
+  background:rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border:1px solid rgba(205,234,246,.9); border-radius:24px;
+  box-shadow:0 10px 30px rgba(30,155,224,.08);
+}
+.announce{
+  background:linear-gradient(180deg,rgba(223,243,251,.94),rgba(255,255,255,.92));
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border-color:rgba(30,155,224,.35);
+  border-radius:24px; box-shadow:0 10px 30px rgba(30,155,224,.08);
+}
+.svc-tile{border-radius:24px; box-shadow:0 8px 22px rgba(30,155,224,.08)}
+.pcard .card-img{border-radius:16px}
+.tag{background:rgba(223,243,251,.9)}
+.reset-box{background:rgba(232,247,254,.85); border-radius:16px}
+
+/* --- Elderly banner: same coral/red, glassy + rounded --- */
+.elderly-banner{
+  background:linear-gradient(135deg,rgba(232,93,74,.96),rgba(217,58,62,.93));
+  border:1px solid rgba(255,255,255,.35); border-radius:24px;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  box-shadow:0 12px 26px rgba(217,58,62,.24);
+}
+
+/* --- Pill buttons, chips, inputs: blue pills --- */
+.btn{border-radius:999px; background:linear-gradient(135deg,#2196F3,#1E9BE0)}
+.btn.orange{background:linear-gradient(135deg,#1E9BE0,#3ED6A5)}
+.btn.ghost{background:rgba(255,255,255,.92); color:#1E9BE0; border-color:#1E9BE0}
+.chip{
+  background:rgba(255,255,255,.92); border-color:#9AD6F5; color:#1E9BE0;
+  border-radius:999px; box-shadow:0 4px 12px rgba(30,155,224,.06);
+}
+.chip.on{background:#2196F3; border-color:#2196F3; color:#fff}
+.mtabs .chip.on{background:#1E9BE0; border-color:#1E9BE0}
+.field input,.field select{border-radius:999px; background:rgba(255,255,255,.96)}
+.field textarea{border-radius:20px; background:rgba(255,255,255,.96)}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:#3ED6A5; box-shadow:0 0 0 3px rgba(62,214,165,.22);
+}
+.emg a{border-radius:16px}
+
+/* --- Floating bottom nav: detached white pill, soft blue/turquoise
+       icons, raised orange centre + kept --- */
+nav{
+  background:rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.85); border-radius:32px;
+  box-shadow:0 16px 36px rgba(30,155,224,.16);
+}
+nav button{color:#5BB0DC}
+nav button.on{color:#1E9BE0}
+#navPublish{border-color:#E8F7FE; background:var(--orange)}
+
+/* --- Login / register: wave header + glass card + pill inputs --- */
+#loginView{position:relative; isolation:isolate; padding:34px 18px 26px}
+#loginView::before{
+  content:''; position:absolute; z-index:-2; top:-72px; left:-22%;
+  width:144%; height:308px;
+  background:linear-gradient(150deg,#2196F3 0%,#1E9BE0 38%,#3ED6A5 100%);
+  border-radius:0 0 50% 50%/0 0 72px 72px; transform:rotate(-2deg);
+}
+#loginView::after{
+  content:''; position:absolute; z-index:-1; top:-58px; left:-18%;
+  width:136%; height:292px;
+  background:rgba(74,222,128,.35);
+  border-radius:0 0 50% 50%/0 0 64px 64px; transform:rotate(2.5deg);
+}
+.login-logo{position:relative; z-index:1}
+.login-logo img{background:#fff; border-radius:24px; box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.login-logo h1{color:#fff}
+.login-logo p{color:rgba(255,255,255,.88)}
+#loginView .card{
+  background:rgba(255,255,255,.93);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.85); border-radius:24px;
+  box-shadow:0 16px 36px rgba(30,155,224,.14);
+}
+.auth-tabs{background:rgba(30,155,224,.09)}
+.auth-tabs button.on{background:linear-gradient(135deg,#2196F3,#1E9BE0)}
+.modal-box{
+  background:rgba(255,255,255,.97); border-radius:24px;
+  box-shadow:0 16px 36px rgba(30,155,224,.18);
+}
+#splash{background:radial-gradient(130% 90% at 50% -10%, #4ADE80 0%, #3ED6A5 35%, #1E9BE0 75%, #2196F3 100%)}
+#toast{background:#1E9BE0}
 
 </style>
 </head>
@@ -891,7 +1023,7 @@ $('#navPublish').addEventListener('click', () => {
 });
 
 /* ---------------- Home ---------------- */
-const SVC_TINTS = ['#E3F2EC','#FDEBD9','#FBE3E8','#FBF0D3','#E1EEFB','#EAE6FA','#F3EAD9'];
+const SVC_TINTS = ['#DFF3FB','#D9F7EE','#E0F2FE','#CCFBF1','#DCFCE7','#E8F7FE','#D1FAE5'];
 function catIcon(c){
   /* Normalize Arabic spelling variants (أ/إ/آ→ا, ى→ي, ة→ه) so names
      typed without hamza — like «اطباء» — still match the keywords. */
@@ -904,6 +1036,9 @@ function catIcon(c){
         بيطرية before generic خدم, محامي before مكتبات, قراء before قرآن,
         حضانة after ألعاب, خياطة رجالي/نسائي before generic خياطة,
         مدارس before حكومي, أجرة before نقل, زراعية before منتجات. */
+  if (n.includes('ورش') && n.includes('صيان')) return '🔧';
+  if (n.trim() === 'صيانه') return '🧰';
+  if (n.includes('صنايعي')) return '👨‍🔧';
   if (n.includes('صيدلي')) return '💊';
   if (n.includes('ادوات صيد')) return '🎣';
   if (n.includes('بيطري')) return '🐾';
@@ -946,13 +1081,15 @@ function catIcon(c){
   if (n.includes('غيار')) return '⚙️';
   if (n.includes('مصانع') || n.includes('مصنع')) return '🏭';
   if (n.includes('مجمدات') || n.includes('فريزر')) return '❄️';
-  if (n.includes('حدايد') || n.includes('بويات') || n.includes('دهانات')) return '🎨';
+  if (n.includes('حدايد') || n.includes('بويات') || n.includes('دهانات')) return '🪣';
   if (n.includes('تحف') || n.includes('هداي')) return '🎁';
   if (n.includes('عطار')) return '🌿';
+  if ((n.includes('مدارس') || n.includes('مدرسه')) && n.includes('خاص')) return '🎓';
   if (n.includes('مدارس') || n.includes('مدرسه')) return '🏫';
   if (n.includes('حكومي') || n.includes('قطاع')) return '🏛️';
   if (n.includes('مشايخ') || n.includes('ائمه')) return '🕌';
-  if (n.includes('مغاسل') || n.includes('سجاد')) return '🧺';
+  if (n.includes('سجاد') || n.includes('غسيل سجاد') || n.includes('مغاسل سجاد')) return '🧼';
+  if (n.includes('مغاسل')) return '🧺';
   if (n.includes('اجره') || n.includes('تاكسي')) return '🚕';
   if (n.includes('سائق') || n.includes('مشاوير')) return '🚗';
   if (n.includes('مواصلات')) return '🚌';
@@ -971,7 +1108,7 @@ function catIcon(c){
   if (n.includes('توصيل')) return '🛵';
   if (n.includes('معدات') || n.includes('ثقيل')) return '🏗️';
   if (n.includes('مقاول')) return '🧱';
-  if (n.includes('تشطيب') || n.includes('تشطبي')) return '🖌️';
+  if (n.includes('تشطيب') || n.includes('تشطبي')) return '🏡';
   if (n.includes('بناء')) return '🏗️';
   if (n.includes('حرف') || n.includes('منوع')) return '🛠️';
   if (n.includes('صنايع') || n.includes('صيان')) return '🔧';
